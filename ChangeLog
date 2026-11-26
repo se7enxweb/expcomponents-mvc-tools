@@ -1,3 +1,19 @@
+1.2.6 - [unreleased]
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Fixed: The configurable dispatcher catches Throwable, so a PHP Error (for
+  example a TypeError) in a controller or view reaches the fatal redirect.
+  A non-Exception is wrapped in the new ezcMvcUncaughtErrorException, with
+  the original error as its previous exception.
+- Fixed: The HTTP request parser accepts the Host header only when it has the
+  form of a host (name, IPv4 or bracketed IPv6, optional port); otherwise it
+  falls back to SERVER_NAME, and to localhost.localdomain if that is invalid.
+- Fixed: The URI prefix is quoted with the pattern delimiter, so a prefix
+  containing "@" or regular expression characters is removed correctly.
+- Fixed: Quoted Content-Disposition file names escape the backslash as well
+  as the quote.
+
+
 1.2.5 - Friday 6 November 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
