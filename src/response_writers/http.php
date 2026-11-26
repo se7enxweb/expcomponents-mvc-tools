@@ -246,7 +246,7 @@ class ezcMvcHttpResponseWriter extends ezcMvcResponseWriter
                 else
                 {
                     // case 1b: with tspecials
-                    $value .= '="' . str_replace( '"', '\"', $disp->filename ) . '"';
+                    $value .= '="' . str_replace( array( '\\', '"' ), array( '\\\\', '\\"' ), $disp->filename ) . '"';
                 }
             }
             else

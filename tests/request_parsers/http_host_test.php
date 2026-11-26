@@ -113,6 +113,25 @@ class ezcMvcToolsHttpRequestParserHostTest extends ezcTestCase
         self::assertSame( 'server.example', $this->hostFor( null, 'server.example' ) );
     }
 
+    public static function prefixes()
+    {
+        return array(
+            array( '/app@v1', '/app@v1/content/list', '/content/list' ),
+            array( '/api(v2)', '/api(v2)/x', '/x' ),
+        );
+    }
+
+    /**
+     * @dataProvider prefixes
+     */
+    public function testPrefixIsRemovedLiterally( $prefix, $uri, $expected )
+    {
+        $_SERVER['REQUEST_URI'] = $uri;
+        $parser = new ezcMvcHttpRequestParser();
+        $parser->prefix = $prefix;
+        self::assertSame( $expected, $parser->createRequest()->uri );
+    }
+
     public static function suite()
     {
         return new \PHPUnit\Framework\TestSuite( __CLASS__ );

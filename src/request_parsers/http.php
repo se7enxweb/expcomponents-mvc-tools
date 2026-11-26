@@ -187,7 +187,7 @@ class ezcMvcHttpRequestParser extends ezcMvcRequestParser
         // url decode the uri
         $req->uri = urldecode( $req->uri );
         // remove the prefix from the URI
-        $req->uri = preg_replace( '@^' . preg_quote( $this->properties['prefix'] ) . '@', '', $req->uri );
+        $req->uri = preg_replace( '@^' . preg_quote( $this->properties['prefix'], '@' ) . '@', '', $req->uri );
     }
 
     /**
