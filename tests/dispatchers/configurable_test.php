@@ -134,6 +134,28 @@ class ezcMvcToolsConfigurableDispatcherTest extends ezcTestCase
         self::assertEquals( "BODY: Name: name, Vars: array ([CR]  'fatal' => 'Very fatal',[CR])", $config->store );
     }
 
+    function testErrorInController()
+    {
+        $config = new simpleConfiguration();
+        $config->route = 'ErrorController';
+        $dispatcher = new ezcMvcConfigurableDispatcher( $config );
+        $dispatcher->run();
+        self::assertEquals( "BODY: Name: name, Vars: array ([CR]  'fatal' => 'Very fatal',[CR])", $config->store );
+        self::assertInstanceOf( 'ezcMvcUncaughtErrorException', $config->fatalException );
+        self::assertInstanceOf( 'TypeError', $config->fatalException->getPrevious() );
+    }
+
+    function testErrorInView()
+    {
+        $config = new simpleConfiguration();
+        $config->view = 'ErrorView';
+        $dispatcher = new ezcMvcConfigurableDispatcher( $config );
+        $dispatcher->run();
+        self::assertEquals( "BODY: Name: name, Vars: array ([CR]  'fatal' => 'Very fatal',[CR])", $config->store );
+        self::assertInstanceOf( 'ezcMvcUncaughtErrorException', $config->fatalException );
+        self::assertInstanceOf( 'TypeError', $config->fatalException->getPrevious() );
+    }
+
     function testEndlessLoop()
     {
         $config = new simpleConfiguration();
