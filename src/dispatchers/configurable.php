@@ -161,6 +161,19 @@ class ezcMvcConfigurableDispatcher implements ezcMvcDispatcher
     }
 
     /**
+     * Returns $e as an Exception, wrapping a PHP Error in an
+     * ezcMvcUncaughtErrorException (the configuration interface takes an
+     * Exception). The original error is available through getPrevious().
+     *
+     * @param Throwable $e
+     * @return Exception
+     */
+    private static function wrapThrowable( Throwable $e )
+    {
+        return $e instanceof Exception ? $e : new ezcMvcUncaughtErrorException( $e );
+    }
+
+    /**
      * Uses the configuration to fetch a fatal redirect request object
      *
      * @throws ezcMvcInvalidConfiguration when the returned object is of the wrong class
@@ -274,9 +287,9 @@ class ezcMvcConfigurableDispatcher implements ezcMvcDispatcher
             {
                 $result = $this->createResult($controller, $routingInformation);
             }
-            catch ( Exception $e )
+            catch ( Throwable $e )
             {
-                $request = $this->getFatalRedirectRequest( $request, new ezcMvcResult, $e );
+                $request = $this->getFatalRedirectRequest( $request, new ezcMvcResult, self::wrapThrowable( $e ) );
                 $continue = true;
                 continue;
             }
@@ -309,9 +322,9 @@ class ezcMvcConfigurableDispatcher implements ezcMvcDispatcher
                 {
                     $response = $view->createResponse();
                 }
-                catch ( Exception $e )
+                catch ( Throwable $e )
                 {
-                    $request = $this->getFatalRedirectRequest( $request, $result, $e );
+                    $request = $this->getFatalRedirectRequest( $request, $result, self::wrapThrowable( $e ) );
                     $continue = true;
                     continue;
                 }

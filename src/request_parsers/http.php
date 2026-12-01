@@ -119,16 +119,29 @@ class ezcMvcHttpRequestParser extends ezcMvcRequestParser
 
     /**
      * Processes the request host.
+     *
+     * The Host header is used only when it has the form of a host name, an
+     * IPv4 address or a bracketed IPv6 literal with an optional port. Otherwise
+     * SERVER_NAME is used when it has that form, and 'localhost.localdomain'
+     * when neither does.
      */
     protected function processHost()
     {
-        $this->request->host = isset( $_SERVER['HTTP_HOST'] )
-            ? $_SERVER['HTTP_HOST']
-            : (
-                isset( $_SERVER['SERVER_NAME'] )
-                    ? $_SERVER['SERVER_NAME']
-                    : 'localhost.localdomain'
-            );
+        $pattern = '/^(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*|\[[0-9A-Fa-f:.]+\])(?::[0-9]{1,5})?\z/';
+
+        $host = 'localhost.localdomain';
+        if ( isset( $_SERVER['HTTP_HOST'] ) && is_string( $_SERVER['HTTP_HOST'] )
+            && preg_match( $pattern, $_SERVER['HTTP_HOST'] ) )
+        {
+            $host = $_SERVER['HTTP_HOST'];
+        }
+        elseif ( isset( $_SERVER['SERVER_NAME'] ) && is_string( $_SERVER['SERVER_NAME'] )
+            && preg_match( $pattern, $_SERVER['SERVER_NAME'] ) )
+        {
+            $host = $_SERVER['SERVER_NAME'];
+        }
+
+        $this->request->host = $host;
     }
 
     /**
@@ -174,7 +187,7 @@ class ezcMvcHttpRequestParser extends ezcMvcRequestParser
         // url decode the uri
         $req->uri = urldecode( $req->uri );
         // remove the prefix from the URI
-        $req->uri = preg_replace( '@^' . preg_quote( $this->properties['prefix'] ) . '@', '', $req->uri );
+        $req->uri = preg_replace( '@^' . preg_quote( $this->properties['prefix'], '@' ) . '@', '', $req->uri );
     }
 
     /**

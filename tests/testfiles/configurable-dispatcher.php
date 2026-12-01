@@ -8,6 +8,7 @@ class simpleConfiguration implements ezcMvcDispatcherConfiguration
     public $internalRedirectRequestFilter = false;
     public $preRoutingFilter = false;
     public $controller = null;
+    public $fatalException = null;
 
     function createRequestParser()
     {
@@ -28,6 +29,10 @@ class simpleConfiguration implements ezcMvcDispatcherConfiguration
                 return new testFaultyActionRouter( $request );
             case 'ExceptionInAction':
                 return new testExceptionInActionRouter( $request );
+            case 'ErrorController':
+                return new testErrorControllerRouter( $request );
+            case 'ErrorView':
+                return new testRouter( $request );
             case 'FatalInfatal':
                 return new testFatalInFatalRouter( $request );
             case 'EndlessIR':
@@ -41,6 +46,10 @@ class simpleConfiguration implements ezcMvcDispatcherConfiguration
 
     function createView( ezcMvcRoutingInformation $routingInfo, ezcMvcRequest $request, ezcMvcResult $result )
     {
+        if ( $this->view == 'ErrorView' && !isset( $result->variables['fatal'] ) )
+        {
+            return new testErrorView( $request, $result );
+        }
         if ( $this->view == 'ExceptionView' && !isset( $result->variables['fatal'] ) )
         {
             return new testExceptionView( $request, $result );
@@ -57,6 +66,7 @@ class simpleConfiguration implements ezcMvcDispatcherConfiguration
 
     function createFatalRedirectRequest( ezcMvcRequest $request, ezcMvcResult $result, Exception $response )
     {
+        $this->fatalException = $response;
         $req = new ezcMvcRequest;
         $req->uri = '/fatal';
 
@@ -198,6 +208,17 @@ class testExceptionInActionRouter extends ezcMvcRouter
     }
 }
 
+class testErrorControllerRouter extends ezcMvcRouter
+{
+    public function createRoutes()
+    {
+        return array(
+            new ezcMvcRegexpRoute( '@^/$@', 'testErrorController', 'foo' ),
+            new ezcMvcRegexpRoute( '@^/fatal$@', 'testFatalController', 'fatal' ),
+        );
+    }
+}
+
 class testFatalInFatalRouter extends ezcMvcRouter
 {
     public function createRoutes()
@@ -246,6 +267,14 @@ class testFatalController extends ezcMvcController
     }
 }
 
+class testErrorController extends ezcMvcController
+{
+    public function createResult()
+    {
+        (function ( int $i ) {})( 'not an int' );
+    }
+}
+
 class testEndlessIRController extends ezcMvcController
 {
     public function createResult()
@@ -287,6 +316,14 @@ class testExceptionView extends ezcMvcView
     public function createZones( $layout )
     {
         return array( new testExceptionViewHandler( 'name', 'templateName' ) );
+    }
+}
+
+class testErrorView extends ezcMvcView
+{
+    public function createZones( $layout )
+    {
+        (function ( int $i ) {})( 'not an int' );
     }
 }
 

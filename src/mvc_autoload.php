@@ -30,6 +30,7 @@ return array(
     'ezcMvcActionNotFoundException'          => 'MvcTools/exceptions/action_not_found.php',
     'ezcMvcControllerException'              => 'MvcTools/exceptions/controller.php',
     'ezcMvcFatalErrorLoopException'          => 'MvcTools/exceptions/fatal_error_loop.php',
+    'ezcMvcUncaughtErrorException'           => 'MvcTools/exceptions/uncaught_error.php',
     'ezcMvcFilterHasNoOptionsException'      => 'MvcTools/exceptions/filter_has_no_options.php',
     'ezcMvcInfiniteLoopException'            => 'MvcTools/exceptions/infinite_loop.php',
     'ezcMvcInvalidConfiguration'             => 'MvcTools/exceptions/invalid_configuration.php',

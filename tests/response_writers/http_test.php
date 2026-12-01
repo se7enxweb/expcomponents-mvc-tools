@@ -431,6 +431,25 @@ class ezcMvcToolsHttpResponseWriterTest extends ezcTestCase
         self::assertSame( $expectedHeaders, $headers );
     }
 
+    public static function testContentDispositionFilenameBackslashAndQuote()
+    {
+        $response = new ezcMvcResponse;
+        $response->content = new ezcMvcResultContent;
+        $response->content->disposition = new ezcMvcResultContentDisposition;
+        $response->content->disposition->filename = 'a\\b"c.txt';
+
+        list( $headers, $body ) = self::doTest( $response );
+
+        $expectedHeaders = array(
+            "X-Powered-By: Apache Zeta Components MvcTools",
+            "Date: " . date_create("UTC")->format( 'D, d M Y H:i:s \G\M\T' ),
+            'Content-Disposition: inline; filename="a\\\\b\\"c.txt"',
+            'Content-Length: 0',
+        );
+
+        self::assertSame( $expectedHeaders, $headers );
+    }
+
     public static function testContentDispositionFilenameUTF8()
     {
         $response = new ezcMvcResponse;
