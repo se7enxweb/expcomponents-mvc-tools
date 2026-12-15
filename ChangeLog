@@ -1,6 +1,10 @@
-1.2.6 - [unreleased]
+1.2.6 - Tuesday 15 December 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+- Updated: Tested on PHP 8.6. The test suite passes on 8.6 with deprecations
+  turned into errors, every file in src/ and tests/ lints on PHP 7.4, 8.0 and
+  8.6, CI runs the suite on 8.6, and the README has a section "PHP 8.6
+  compatibility" on what was checked and where problems could still come up.
 - Fixed: The configurable dispatcher catches Throwable, so a PHP Error (for
   example a TypeError) in a controller or view reaches the fatal redirect.
   A non-Exception is wrapped in the new ezcMvcUncaughtErrorException, with
